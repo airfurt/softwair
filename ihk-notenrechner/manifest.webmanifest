@@ -1,0 +1,14 @@
+{
+  "name": "IHK-Notenrechner",
+  "short_name": "IHK-Note",
+  "description": "Punkte auswählen und IHK-Note direkt ablesen.",
+  "lang": "de-DE",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101d2b",
+  "theme_color": "#101d2b",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

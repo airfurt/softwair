@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101d2b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="IHK Notenrechner">
+  <meta name="description" content="IHK-Notenrechner: erreichte Punkte auswählen und die Note direkt ablesen.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <title>IHK-Notenrechner</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101d2b;
+      --panel: #18293a;
+      --panel-edge: #263d52;
+      --text: #f4f7fb;
+      --muted: #a9bacb;
+      --accent: #82e0c0;
+      --accent-dark: #13382f;
+      --focus: #a8d7ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding: max(24px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom));
+      display: grid;
+      place-items: center;
+      background: radial-gradient(ellipse at 50% 0%, #1c3447 0%, var(--bg) 58%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    main { width: min(100%, 430px); }
+    .eyebrow {
+      margin: 0 0 10px;
+      color: var(--accent);
+      font-size: .76rem;
+      font-weight: 750;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 0; font-size: clamp(2rem, 9vw, 2.8rem); line-height: 1.04; letter-spacing: -.045em; }
+    .intro { margin: 12px 0 28px; color: var(--muted); line-height: 1.5; }
+    .card {
+      padding: 22px;
+      border: 1px solid var(--panel-edge);
+      border-radius: 24px;
+      background: color-mix(in srgb, var(--panel) 95%, transparent);
+      box-shadow: 0 22px 65px #0004;
+    }
+    label { display: block; margin-bottom: 10px; font-size: .94rem; font-weight: 650; }
+    .select-wrap { position: relative; }
+    select {
+      width: 100%;
+      min-height: 60px;
+      padding: 0 48px 0 16px;
+      appearance: none;
+      border: 1px solid #476078;
+      border-radius: 14px;
+      background: #0f1b28;
+      color: var(--text);
+      font: inherit;
+      font-size: 1.15rem;
+      font-weight: 650;
+    }
+    select:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+    .chevron { position: absolute; right: 18px; top: 50%; width: 11px; height: 11px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+    .options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+    .options label { margin-bottom: 8px; font-size: .82rem; }
+    .options select { min-height: 48px; padding-left: 12px; font-size: .92rem; }
+    .check-row { display: flex; align-items: center; gap: 9px; margin: 17px 0 0; color: var(--muted); font-size: .9rem; }
+    .check-row input { width: 18px; height: 18px; accent-color: var(--accent); }
+    .table-wrap { margin-top: 22px; overflow: hidden; border: 1px solid var(--panel-edge); border-radius: 16px; background: #0f1b28; }
+    .table-head { padding: 15px 16px; border-bottom: 1px solid var(--panel-edge); }
+    .table-head h2 { margin: 0; font-size: 1rem; }
+    .table-head p { margin: 5px 0 0; color: var(--muted); font-size: .8rem; }
+    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    th, td { padding: 11px 16px; text-align: left; }
+    th { color: var(--muted); font-size: .75rem; font-weight: 600; }
+    td { border-top: 1px solid #26384a; font-size: .92rem; }
+    tbody tr:first-child td { border-top: 0; }
+    td:first-child { color: var(--accent); font-weight: 750; }
+    td:last-child { text-align: right; }
+    .note { margin: 19px 2px 0; color: var(--muted); font-size: .79rem; line-height: 1.5; text-align: center; }
+    @media (max-width: 380px) { .card { padding: 18px; } th, td { padding: 10px 12px; } }
+    @media (prefers-reduced-motion: no-preference) { .result { transition: background-color .18s ease, transform .18s ease; } .result.updated { animation: pop .22s ease-out; } @keyframes pop { from { transform: scale(.985); } to { transform: scale(1); } } }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="eyebrow">Prüfung · IHK-Notenschlüssel</p>
+    <h1>IHK-Notenrechner</h1>
+    <p class="intro">Wähle die Maximalpunktzahl deiner Arbeit. Der IHK-Schlüssel wird passend umgerechnet.</p>
+
+    <section class="card" aria-label="Notenrechner">
+      <label for="max-points">Maximal erreichbare Punkte</label>
+      <div class="select-wrap">
+        <select id="max-points" name="max-points" autofocus>
+        </select>
+        <span class="chevron" aria-hidden="true"></span>
+      </div>
+      <div class="options">
+        <div>
+          <label for="grade-style">Noten anzeigen als</label>
+          <div class="select-wrap">
+            <select id="grade-style" name="grade-style">
+              <option value="whole">Ganze Noten (1–6)</option>
+              <option value="decimal" selected>Zehntelnoten (1,0–6,0)</option>
+            </select>
+            <span class="chevron" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div>
+          <label for="rounding">Punkte-Schritte</label>
+          <div class="select-wrap">
+            <select id="rounding" name="rounding">
+              <option value="1" selected>Ganze Punkte</option>
+              <option value="0.5">Halbe Punkte</option>
+            </select>
+            <span class="chevron" aria-hidden="true"></span>
+          </div>
+        </div>
+      </div>
+      <div class="table-wrap" aria-live="polite">
+        <div class="table-head">
+          <h2>So viele Punkte brauchst du mindestens</h2>
+          <p id="table-caption"></p>
+        </div>
+        <table>
+          <thead><tr><th scope="col">Note</th><th scope="col">Ab Punkten</th></tr></thead>
+          <tbody id="grade-table"></tbody>
+        </table>
+      </div>
+    </section>
+    <p class="note">Der IHK-Notenschlüssel wird auf die gewählte Maximalpunktzahl skaliert. Angezeigt werden nur erreichbare Noten; gleiche Punkteschwellen werden zusammengefasst. Mindestpunktzahlen werden auf den gewählten Punkte-Schritt aufgerundet.</p>
+  </main>
+  <script>
+    // Bundeseinheitliche IHK-Dezimalnoten: 30–100 jeweils einzeln,
+    // darunter die im IHK-Schlüssel ausgewiesenen 5-Punkte-Bereiche.
+    const decimalByPoints = [
+      "1.0","1.1","1.1","1.2","1.2","1.3","1.3","1.4","1.4","1.5",
+      "1.6","1.7","1.8","1.9","2.0","2.0","2.1","2.2","2.3","2.4",
+      "2.5","2.5","2.6","2.7","2.8","2.8","2.9","3.0","3.0","3.1",
+      "3.2","3.3","3.3","3.4","3.5","3.5","3.6","3.6","3.7","3.8",
+      "3.8","3.9","3.9","4.0","4.0","4.1","4.2","4.2","4.3","4.3",
+      "4.4","4.5","4.5","4.6","4.6","4.7","4.7","4.8","4.8","4.9",
+      "4.9","5.0","5.0","5.1","5.1","5.2","5.2","5.3","5.3","5.4",
+      "5.4"
+    ];
+    const words = [
+      { min: 92, max: 100, text: "Sehr gut" },
+      { min: 81, max: 91, text: "Gut" },
+      { min: 67, max: 80, text: "Befriedigend" },
+      { min: 50, max: 66, text: "Ausreichend" },
+      { min: 30, max: 49, text: "Mangelhaft" },
+      { min: 0, max: 29, text: "Ungenügend" }
+    ];
+    const maxSelect = document.querySelector("#max-points");
+    const styleSelect = document.querySelector("#grade-style");
+    const roundingSelect = document.querySelector("#rounding");
+    const tableBody = document.querySelector("#grade-table");
+    const tableCaption = document.querySelector("#table-caption");
+    for (let points = 1; points <= 100; points++) {
+      const option = document.createElement("option");
+      option.value = String(points);
+      option.textContent = `${points} ${points === 1 ? "Punkt" : "Punkte"}`;
+      maxSelect.append(option);
+    }
+    maxSelect.value = "100";
+    const wholeGradeThresholds = [
+      { grade: "1", raw: 92 },
+      { grade: "2", raw: 81 },
+      { grade: "3", raw: 67 },
+      { grade: "4", raw: 50 },
+      { grade: "5", raw: 30 },
+      { grade: "6", raw: 0 }
+    ];
+    const decimalGradeThresholds = [
+      { grade: "1,0", raw: 100 }, { grade: "1,1", raw: 98 }, { grade: "1,2", raw: 96 },
+      { grade: "1,3", raw: 94 }, { grade: "1,4", raw: 92 }, { grade: "1,5", raw: 91 },
+      { grade: "1,6", raw: 90 }, { grade: "1,7", raw: 89 }, { grade: "1,8", raw: 88 },
+      { grade: "1,9", raw: 87 }, { grade: "2,0", raw: 85 }, { grade: "2,1", raw: 84 },
+      { grade: "2,2", raw: 83 }, { grade: "2,3", raw: 82 }, { grade: "2,4", raw: 81 },
+      { grade: "2,5", raw: 79 }, { grade: "2,6", raw: 78 }, { grade: "2,7", raw: 77 },
+      { grade: "2,8", raw: 75 }, { grade: "2,9", raw: 74 }, { grade: "3,0", raw: 72 },
+      { grade: "3,1", raw: 71 }, { grade: "3,2", raw: 70 }, { grade: "3,3", raw: 68 },
+      { grade: "3,4", raw: 67 }, { grade: "3,5", raw: 65 }, { grade: "3,6", raw: 63 },
+      { grade: "3,7", raw: 62 }, { grade: "3,8", raw: 60 }, { grade: "3,9", raw: 58 },
+      { grade: "4,0", raw: 56 }, { grade: "4,1", raw: 55 }, { grade: "4,2", raw: 53 },
+      { grade: "4,3", raw: 51 }, { grade: "4,4", raw: 50 }, { grade: "4,5", raw: 48 },
+      { grade: "4,6", raw: 46 }, { grade: "4,7", raw: 44 }, { grade: "4,8", raw: 42 },
+      { grade: "4,9", raw: 40 }, { grade: "5,0", raw: 38 }, { grade: "5,1", raw: 36 },
+      { grade: "5,2", raw: 34 }, { grade: "5,3", raw: 32 }, { grade: "5,4", raw: 30 },
+      { grade: "5,5", raw: 25 }, { grade: "5,6", raw: 20 }, { grade: "5,7", raw: 15 },
+      { grade: "5,8", raw: 10 }, { grade: "5,9", raw: 5 }, { grade: "6,0", raw: 0 }
+    ];
+    function renderTable() {
+      const maximum = Number(maxSelect.value);
+      const step = Number(roundingSelect.value);
+      const isDecimal = styleSelect.value === "decimal";
+      const rows = isDecimal ? decimalGradeThresholds : wholeGradeThresholds;
+      tableCaption.textContent = `Maximalpunktzahl: ${maximum} ${maximum === 1 ? "Punkt" : "Punkte"} · nicht erreichbare Noten entfallen`;
+      tableBody.replaceChildren();
+      const seenThresholds = new Set();
+      rows.forEach(({ grade, raw }) => {
+        const minimum = Math.ceil((raw * maximum / 100) / step) * step;
+        // Wenn mehrere Noten auf denselben Punktewert gerundet werden, ist
+        // nur die beste davon tatsächlich erreichbar. Die Liste ist absteigend sortiert.
+        if (seenThresholds.has(minimum)) return;
+        seenThresholds.add(minimum);
+        const tr = document.createElement("tr");
+        const gradeCell = document.createElement("td");
+        const thresholdCell = document.createElement("td");
+        gradeCell.textContent = grade;
+        thresholdCell.textContent = `${minimum.toLocaleString("de-DE", { maximumFractionDigits: 1 })} ${minimum === 1 ? "Punkt" : "Punkte"}`;
+        tr.append(gradeCell, thresholdCell);
+        tableBody.append(tr);
+      });
+    }
+    [maxSelect, styleSelect, roundingSelect].forEach((input) => input.addEventListener("change", renderTable));
+    renderTable();
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+    }
+  </script>
+</body>
+</html>
