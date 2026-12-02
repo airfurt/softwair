@@ -1,4 +1,4 @@
-const CACHE = "ihk-notenrechner-v2";
+const CACHE = "ihk-notenrechner-v3";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", (event) => {
@@ -8,7 +8,7 @@ self.addEventListener("install", (event) => {
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
+    caches.keys().then((keys) => Promise.all(keys.filter((key) => key.startsWith("ihk-notenrechner-") && key !== CACHE).map((key) => caches.delete(key))))
   );
   self.clients.claim();
 });
