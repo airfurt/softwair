@@ -1,4 +1,4 @@
-# IHK-Notenrechner
+# IHK-Notenrechner 
 
 Eine kleine, statische Web-App für den bundeseinheitlichen IHK-Notenschlüssel. Wähle die Maximalpunktzahl und lass dir die Mindestpunkte je Note anzeigen. Nicht erreichbare Zwischennoten und doppelte Punkteschwellen werden ausgeblendet.
 
@@ -20,3 +20,6 @@ Die App speichert die benötigten Dateien im Browser-Cache und kann nach dem ers
 ## Notenschlüssel
 
 Dezimalnoten nach dem bundeseinheitlichen IHK-Notenschlüssel. Noten in Worten: 92–100 sehr gut, 81–91 gut, 67–80 befriedigend, 50–66 ausreichend, 30–49 mangelhaft, 0–29 ungenügend.
+
+Agentic code generation via ChatGPT by Michael Erfurt for private use only.
+Feel free to use it for your own projects
