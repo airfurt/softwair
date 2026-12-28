@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Die Uhrzeit in Berlin und einer beliebigen Stadt vergleichen und in beide Richtungen umrechnen.">
+  <meta name="theme-color" content="#f5f5fb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#12121c" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Zeitvergleich">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Zeitvergleich</title>
+  <link rel="icon" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./time.js"></script>
+  <script defer src="./zones.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <svg class="symbol-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.75"/><path d="M12 7.5v5h3.5"/></symbol>
+    <symbol id="pin" viewBox="0 0 24 24"><path d="M19 10.1c0 5-7 10.2-7 10.2s-7-5.2-7-10.2a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.25"/></symbol>
+    <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.75"/><ellipse cx="12" cy="12" rx="3.85" ry="8.75"/><path d="M3.3 12h17.4"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.7v2m0 14.6v2M2.7 12h2m14.6 0h2M5.4 5.4l1.4 1.4m10.4 10.4 1.4 1.4m0-13.2-1.4 1.4M6.8 17.2l-1.4 1.4"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M20.2 14.3A8.45 8.45 0 0 1 9.7 3.8 8.45 8.45 0 1 0 20.2 14.3Z"/></symbol>
+    <symbol id="compare" viewBox="0 0 24 24"><path d="M8 19V5m-4 4 4-4 4 4m4-4v14m-4-4 4 4 4-4"/></symbol>
+    <symbol id="reset" viewBox="0 0 24 24"><path d="M4.6 11a7.5 7.5 0 1 1 1.9 6m-2-11v5.3h5.3"/></symbol>
+    <symbol id="calendar" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="14" rx="2.5"/><path d="M8 4v4m8-4v4M4 10.5h16"/></symbol>
+    <symbol id="edit" viewBox="0 0 24 24"><path d="m14.7 5.5 3.8 3.8M4.5 19.5l4.6-1 10-10a2.7 2.7 0 0 0-3.8-3.8l-10 10-1 4.8Z"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.75"/><path d="m15 15 4.5 4.5"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11m0-11-11 11"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+  </svg>
+
+  <main class="app">
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-icon"><svg class="icon" aria-hidden="true"><use href="#clock"/></svg></span>
+        <div>
+          <h1>Zeitvergleich</h1>
+          <p>Berlin und die Welt</p>
+        </div>
+      </div>
+      <span class="mode" id="mode" role="status" data-live="true"><span class="mode-dot"></span><span id="mode-label">Live</span></span>
+    </header>
+
+    <section class="clock-card" id="berlin" aria-label="Uhr für Berlin">
+      <header class="card-header">
+        <div class="place">
+          <span class="place-icon"><svg class="icon" aria-hidden="true"><use href="#pin"/></svg></span>
+          <span class="place-text"><span class="city">Berlin</span><span class="country">Deutschland</span></span>
+        </div>
+        <span class="daylight" data-daylight><svg class="icon" aria-hidden="true"><use href="#sun"/></svg><span></span></span>
+      </header>
+      <div class="time-row">
+        <div class="time-entry" role="group" aria-label="Uhrzeit in Berlin">
+          <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" data-part="hour" aria-label="Stunden in Berlin" autocomplete="off" spellcheck="false">
+          <span class="time-separator" aria-hidden="true">:</span>
+          <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" data-part="minute" aria-label="Minuten in Berlin" autocomplete="off" spellcheck="false">
+        </div>
+        <label class="picker-control time-picker" title="Zeitauswahl für Berlin öffnen">
+          <svg class="icon" aria-hidden="true"><use href="#edit"/></svg>
+          <input type="time" aria-label="Zeitauswahl für Berlin" data-time-picker>
+        </label>
+        <label class="time-slider">
+          <span class="visually-hidden" data-slider-label>Uhrzeit in Berlin verschieben</span>
+          <input type="range" min="0" max="1439" step="1" value="0" data-time-slider>
+          <span class="slider-limits" aria-hidden="true"><span>00:00</span><span>23:59</span></span>
+        </label>
+      </div>
+      <div class="date-row">
+        <label class="date-control" title="Datum bearbeiten">
+          <svg class="icon" aria-hidden="true"><use href="#calendar"/></svg>
+          <span data-date-label></span>
+          <input type="date" data-date aria-label="Datum in Berlin" min="0001-01-01" max="9999-12-31">
+        </label>
+        <span class="date-shift" data-date-shift hidden></span>
+      </div>
+      <div class="zone-line"><span data-zone-label></span><span class="zone-offset" data-offset></span></div>
+      <div class="notice" data-notice hidden></div>
+    </section>
+
+    <div class="comparison">
+      <span class="comparison-icon"><svg class="icon" aria-hidden="true"><use href="#compare"/></svg></span>
+      <div class="difference">
+        <span class="difference-label">Zeitunterschied</span>
+        <output id="difference"></output>
+      </div>
+      <button class="now" id="now" type="button"><svg class="icon" aria-hidden="true"><use href="#reset"/></svg>Jetzt</button>
+    </div>
+
+    <section class="clock-card" id="destination" aria-label="Uhr für die ausgewählte Stadt">
+      <header class="card-header">
+        <button class="place select-city" id="select-city" type="button" aria-haspopup="dialog">
+          <span class="place-icon"><svg class="icon" aria-hidden="true"><use href="#globe"/></svg></span>
+          <span class="place-text"><span class="city" id="city-name">New York</span><span class="country" id="city-country">Vereinigte Staaten</span></span>
+          <svg class="icon city-chevron" aria-hidden="true"><use href="#chevron"/></svg>
+        </button>
+        <span class="daylight" data-daylight><svg class="icon" aria-hidden="true"><use href="#moon"/></svg><span></span></span>
+      </header>
+      <div class="time-row">
+        <div class="time-entry" role="group" aria-label="Uhrzeit der ausgewählten Stadt">
+          <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" data-part="hour" aria-label="Stunden der ausgewählten Stadt" autocomplete="off" spellcheck="false">
+          <span class="time-separator" aria-hidden="true">:</span>
+          <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" data-part="minute" aria-label="Minuten der ausgewählten Stadt" autocomplete="off" spellcheck="false">
+        </div>
+        <label class="picker-control time-picker" title="Zeitauswahl öffnen">
+          <svg class="icon" aria-hidden="true"><use href="#edit"/></svg>
+          <input type="time" aria-label="Zeitauswahl der ausgewählten Stadt" data-time-picker>
+        </label>
+        <label class="time-slider">
+          <span class="visually-hidden" data-slider-label>Uhrzeit der ausgewählten Stadt verschieben</span>
+          <input type="range" min="0" max="1439" step="1" value="0" data-time-slider>
+          <span class="slider-limits" aria-hidden="true"><span>00:00</span><span>23:59</span></span>
+        </label>
+      </div>
+      <div class="date-row">
+        <label class="date-control" title="Datum bearbeiten">
+          <svg class="icon" aria-hidden="true"><use href="#calendar"/></svg>
+          <span data-date-label></span>
+          <input type="date" data-date aria-label="Datum der ausgewählten Stadt" min="0001-01-01" max="9999-12-31">
+        </label>
+        <span class="date-shift" data-date-shift hidden></span>
+      </div>
+      <div class="zone-line"><span data-zone-label></span><span class="zone-offset" data-offset></span></div>
+      <div class="notice" data-notice hidden></div>
+    </section>
+  </main>
+
+  <dialog id="city-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-inner">
+      <header class="dialog-header">
+        <h2 id="dialog-title">Stadt auswählen</h2>
+        <button class="close" id="close-dialog" type="button" aria-label="Auswahl schließen"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
+      </header>
+      <label class="search-field">
+        <svg class="icon" aria-hidden="true"><use href="#search"/></svg>
+        <input id="city-search" type="search" aria-label="Stadt, Land oder Zeitzone suchen" placeholder="Stadt, Land oder Zeitzone" autocomplete="off" spellcheck="false">
+      </label>
+      <p class="visually-hidden" id="search-status" role="status"></p>
+      <div class="city-list" id="city-list"></div>
+    </div>
+  </dialog>
+</body>
+</html>
